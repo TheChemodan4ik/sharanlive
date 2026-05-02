@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sharan Life</title>
+  <meta name="description" content="Sharan Life — афиша, объявления, реклама и локальная активность в одном городском проекте." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c0d;
+      --bg-2: #121214;
+      --panel: rgba(255,255,255,0.05);
+      --panel-2: rgba(255,255,255,0.08);
+      --stroke: rgba(255,255,255,0.12);
+      --text: #f4f1ea;
+      --muted: rgba(244,241,234,0.72);
+      --faint: rgba(244,241,234,0.52);
+      --gold: #d5b06b;
+      --gold-2: #f0d6a1;
+      --shadow: 0 24px 80px rgba(0,0,0,.38);
+      --radius: 24px;
+      --radius-sm: 16px;
+      --container: 1180px;
+      --transition: 260ms cubic-bezier(.2,.7,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Manrope', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 20%, rgba(213,176,107,0.16), transparent 32%),
+        radial-gradient(circle at 85% 18%, rgba(213,176,107,0.10), transparent 28%),
+        radial-gradient(circle at 50% 100%, rgba(255,255,255,0.05), transparent 34%),
+        linear-gradient(180deg, #090909 0%, #111111 40%, #0b0b0c 100%);
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .container { width: min(var(--container), calc(100% - 40px)); margin: 0 auto; }
+    .blur-orb {
+      position: fixed; inset: auto;
+      width: 340px; height: 340px; border-radius: 50%;
+      filter: blur(70px); pointer-events: none; opacity: .22; z-index: 0;
+      background: radial-gradient(circle, rgba(213,176,107,.7), rgba(213,176,107,0));
+      animation: floatOrb 10s ease-in-out infinite;
+    }
+    .orb-1 { top: 70px; left: -80px; }
+    .orb-2 { right: -90px; top: 340px; animation-delay: -4s; }
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-24px) scale(1.05); }
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(16px);
+      background: rgba(12,12,13,0.7);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 76px; gap: 20px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 14px; font-weight: 800; letter-spacing: .04em;
+    }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(213,176,107,.25), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.14);
+      display: grid; place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 28px rgba(0,0,0,.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .brand-mark::before {
+      content: "";
+      position: absolute; inset: 7px;
+      border-radius: 12px;
+      border: 1px solid rgba(213,176,107,.35);
+    }
+    .brand-mark span {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold-2);
+      font-size: 19px;
+      position: relative;
+      z-index: 1;
+    }
+    .nav-links {
+      display: flex; gap: 26px; align-items: center; color: var(--muted);
+    }
+    .nav-links a { position: relative; }
+    .nav-links a::after {
+      content: ""; position: absolute; left: 0; bottom: -8px; width: 0; height: 1px;
+      background: var(--gold); transition: width var(--transition);
+    }
+    .nav-links a:hover::after { width: 100%; }
+    .cta-row { display: flex; gap: 12px; align-items: center; }
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 15px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      transition: transform var(--transition), background var(--transition), border-color var(--transition), box-shadow var(--transition);
+      will-change: transform;
+      min-height: 52px;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #d5b06b, #f0d6a1);
+      color: #181512;
+      font-weight: 800;
+      box-shadow: 0 12px 32px rgba(213,176,107,.24);
+      border-color: rgba(240,214,161,.35);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+    }
+    .btn .ripple {
+      position: absolute; border-radius: 50%; transform: scale(0);
+      background: rgba(255,255,255,.45); animation: ripple .7s linear;
+      pointer-events: none;
+    }
+    @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+    .hero {
+      position: relative; z-index: 1;
+      padding: 72px 0 42px;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; align-items: stretch;
+    }
+    .hero-copy,
+    .hero-side,
+    .glass-card,
+    .feature-card,
+    .ad-card,
+    .contact-card,
+    .quote-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+    .hero-copy {
+      padding: 34px;
+      border-radius: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-copy::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(120deg, rgba(213,176,107,.12), transparent 32%, transparent 70%, rgba(255,255,255,.04));
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--gold-2);
+      margin-bottom: 22px;
+      font-size: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(44px, 7vw, 88px);
+      line-height: .95;
+      letter-spacing: -.03em;
+      max-width: 9ch;
+    }
+    .hero-copy p {
+      margin: 22px 0 0;
+      max-width: 62ch;
+      color: var(--muted);
+      font-size: clamp(17px, 2vw, 20px);
+      line-height: 1.72;
+    }
+    .hero-actions {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      margin-top: 28px;
+    }
+    .hero-meta {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      margin-top: 28px;
+    }
+    .meta-box {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .meta-box strong { display: block; font-size: 24px; color: var(--gold-2); margin-bottom: 6px; }
+    .meta-box span { color: var(--faint); font-size: 14px; }
+    .hero-side {
+      border-radius: 34px;
+      padding: 22px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 18px;
+    }
+    .hero-visual {
+      min-height: 260px;
+      border-radius: 26px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(160deg, rgba(213,176,107,.22), rgba(255,255,255,.02)),
+        radial-gradient(circle at 75% 25%, rgba(255,255,255,.18), transparent 24%),
+        radial-gradient(circle at 24% 80%, rgba(213,176,107,.18), transparent 30%),
+        #101011;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .hero-visual::before,
+    .hero-visual::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    .hero-visual::before {
+      width: 220px; height: 220px; right: -40px; top: -20px;
+    }
+    .hero-visual::after {
+      width: 140px; height: 140px; left: 24px; bottom: 24px;
+    }
+    .visual-lines {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(180deg, transparent, black 18%, black 80%, transparent);
+    }
+    .visual-copy {
+      position: absolute; left: 26px; right: 26px; bottom: 26px;
+      display: flex; justify-content: space-between; gap: 12px; align-items: end;
+    }
+    .visual-copy strong {
+      display: block; font-size: 26px; line-height: 1.08;
+      max-width: 8ch;
+    }
+    .badge-stack { display: flex; flex-wrap: wrap; gap: 10px; }
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 9px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--muted); font-size: 13px;
+    }
+    .glass-card {
+      border-radius: 24px;
+      padding: 20px;
+    }
+    .mini-title {
+      font-size: 13px;
+      color: var(--faint);
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      margin-bottom: 10px;
+    }
+    section {
+      position: relative; z-index: 1;
+      padding: 34px 0;
+    }
+    .section-head {
+      display: flex; justify-content: space-between; gap: 20px; align-items: end;
+      margin-bottom: 22px;
+    }
+    h2 {
+      margin: 0;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1;
+      letter-spacing: -.03em;
+    }
+    .section-head p {
+      max-width: 60ch;
+      color: var(--muted);
+      margin: 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .feature-card,
+    .ad-card,
+    .contact-card,
+    .quote-card {
+      border-radius: 28px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+    .feature-card:hover,
+    .ad-card:hover,
+    .contact-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(213,176,107,.24);
+      box-shadow: 0 28px 80px rgba(0,0,0,.35);
+    }
+    .card-num {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: rgba(213,176,107,.14);
+      color: var(--gold-2); font-weight: 800; margin-bottom: 20px;
+      border: 1px solid rgba(213,176,107,.18);
+    }
+    .feature-card h3,
+    .ad-card h3,
+    .contact-card h3,
+    .quote-card h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+    }
+    .feature-card p,
+    .ad-card p,
+    .contact-card p,
+    .quote-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+    .feature-card .hover-line,
+    .ad-card .hover-line,
+    .contact-card .hover-line {
+      margin-top: 18px;
+      width: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      transition: width var(--transition);
+    }
+    .feature-card:hover .hover-line,
+    .ad-card:hover .hover-line,
+    .contact-card:hover .hover-line { width: 100%; }
+    .quote-wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    }
+
+    .services-bento {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 18px;
+    }
+    .bento-stack {
+      display: grid;
+      gap: 18px;
+    }
+    .service-main,
+    .service-mini {
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+    .service-main:hover,
+    .service-mini:hover {
+      transform: translateY(-8px);
+      border-color: rgba(213,176,107,.24);
+      box-shadow: 0 28px 80px rgba(0,0,0,.35);
+    }
+    .service-main {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .service-kicker {
+      display:inline-flex; align-items:center; gap:10px;
+      color: var(--gold-2); font-size: 13px; text-transform: uppercase; letter-spacing: .12em;
+      margin-bottom: 14px;
+    }
+    .service-main h3,
+    .service-mini h3 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.08;
+    }
+    .service-main p,
+    .service-mini p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+    .service-tags {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 18px;
+    }
+    .service-tags span {
+      display: inline-flex;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .service-list {
+      display: grid; gap: 12px; margin-top: 18px;
+    }
+    .service-list div {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+    }
+
+    .service-icon {
+      width: 56px; height: 56px; border-radius: 18px;
+      display: grid; place-items: center;
+      background: rgba(213,176,107,.14);
+      border: 1px solid rgba(213,176,107,.2);
+      color: var(--gold-2);
+      margin-bottom: 16px;
+    }
+    .service-actions {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin-top: 18px;
+    }
+    .faq-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .faq-item {
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+    .faq-item summary {
+      cursor: pointer;
+      list-style: none;
+      font-weight: 700;
+      color: var(--text);
+      position: relative;
+      padding-right: 28px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: '+';
+      position: absolute; right: 0; top: 0;
+      color: var(--gold-2); font-size: 22px; line-height: 1;
+      transition: transform var(--transition);
+    }
+    .faq-item[open] summary::after {
+      content: '–';
+    }
+    .faq-item p {
+      margin: 14px 0 0;
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 72ch;
+    }
+
+
+    .quote-card {
+      min-height: 220px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .quote-card strong {
+      color: var(--gold-2);
+      font-size: 14px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .cta-band {
+      margin-top: 12px;
+      padding: 28px;
+      border-radius: 30px;
+      background: linear-gradient(140deg, rgba(213,176,107,.16), rgba(255,255,255,.04));
+      border: 1px solid rgba(213,176,107,.18);
+      display: flex; justify-content: space-between; gap: 20px; align-items: center;
+      flex-wrap: wrap;
+    }
+    .cta-band h3 {
+      margin: 0 0 10px;
+      font-size: 30px;
+    }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    }
+    .footer {
+      padding: 34px 0 54px;
+      color: var(--faint);
+    }
+    .footer-box {
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top: 18px;
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .magnetic { transition: transform 180ms ease; }
+    @media (max-width: 980px) {
+      .nav-links { display: none; }
+      .hero-grid,
+      .grid-3,
+      .quote-wrap,
+      .contact-grid,
+      .services-bento { grid-template-columns: 1fr; }
+      .hero-meta { grid-template-columns: 1fr; }
+      .section-head { flex-direction: column; align-items: start; }
+      h1 { max-width: none; }
+    }
+    @media (max-width: 640px) {
+      .container { width: min(var(--container), calc(100% - 24px)); }
+      .hero { padding-top: 34px; }
+      .hero-copy, .hero-side, .feature-card, .ad-card, .contact-card, .quote-card { padding: 20px; border-radius: 24px; }
+      .topbar .nav { min-height: 68px; }
+      .cta-row { width: 100%; justify-content: flex-end; }
+      .btn { width: 100%; }
+      .hero-actions .btn { width: auto; flex: 1 1 100%; }
+      .cta-band { padding: 22px; }
+      .cta-band .cta-row { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blur-orb orb-1"></div>
+  <div class="blur-orb orb-2"></div>
+
+  <header class="topbar">
+    <div class="container nav">
+      <a href="#top" class="brand magnetic">
+        <div class="brand-mark"><span>S</span></div>
+        <div>
+          <div>SHARAN LIFE</div>
+          <small style="color:var(--faint); font-weight:600; letter-spacing:.08em;">городской проект</small>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#about">О проекте</a>
+        <a href="#content">Что публикуем</a>
+        <a href="#services">Услуги</a>
+        <a href="#ads">Реклама</a>
+        <a href="#contact">Контакты</a>
+      </nav>
+      <div class="cta-row">
+        <a class="btn btn-secondary magnetic" href="https://vk.com/sharan_live" target="_blank" rel="noopener noreferrer">VK</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow">Локальная афиша • объявления • реклама</div>
+          <h1>Sharan Life делает город ближе.</h1>
+          <p>
+            Проект для событий, объявлений, локальных новостей и рекламы. Здесь удобно показать мероприятие,
+            услугу, бизнес, акцию или важную информацию так, чтобы это выглядело живо, понятно и заметно.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary magnetic ripple-btn" href="https://t.me/nizamievv" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
+            <a class="btn btn-secondary ripple-btn" href="#ads">Посмотреть размещение</a>
+          </div>
+          <div class="hero-meta">
+            <div class="meta-box">
+              <strong data-count="3">0</strong>
+              <span>направления проекта</span>
+            </div>
+            <div class="meta-box">
+              <strong data-count="24">0</strong>
+              <span>часа внимания к объявлениям</span>
+            </div>
+            <div class="meta-box">
+              <strong data-count="100">0</strong>
+              <span>% локальный фокус</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-side reveal">
+          <div class="hero-visual">
+            <div class="visual-lines"></div>
+            <div class="visual-copy">
+              <div>
+                <strong>Афиша, активность и реклама в одном месте</strong>
+              </div>
+              <div class="badge-stack">
+                <div class="badge">события</div>
+                <div class="badge">объявления</div>
+                <div class="badge">бизнес</div>
+              </div>
+            </div>
+          </div>
+          <div class="glass-card">
+            <div class="mini-title">Почему это работает</div>
+            <p style="margin:0; color:var(--muted); line-height:1.75;">Когда в одном проекте соединены люди, события и реклама, площадка становится полезной каждый день. Заходят за афишей, остаются из‑за контента, а бизнес получает живое внимание локальной аудитории.</p>
+          </div>
+          <div class="glass-card">
+            <div class="mini-title">Форматы</div>
+            <div class="badge-stack">
+              <div class="badge">пост</div>
+              <div class="badge">закреп</div>
+              <div class="badge">анонс</div>
+              <div class="badge">услуга</div>
+              <div class="badge">акция</div>
+              <div class="badge">инфоповод</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">О проекте</div>
+            <h2>Не просто страница, а полезная городская точка.</h2>
+          </div>
+          <p>Sharan Life объединяет объявления, события, рекламу и ежедневную активность вокруг локальной аудитории. Такой формат удобен и жителям, и бизнесу, которому важно быть замеченным рядом со своими людьми.</p>
+        </div>
+        <div class="quote-wrap">
+          <div class="quote-card reveal">
+            <p style="font-size:24px; line-height:1.45; color:var(--text);">«Когда человеку удобно смотреть, что происходит вокруг, он возвращается снова. А значит реклама здесь воспринимается естественно, а не как шум.»</p>
+            <strong>Sharan Life</strong>
+          </div>
+          <div class="quote-card reveal">
+            <p style="font-size:24px; line-height:1.45; color:var(--text);">«Хороший городской проект держится не только на новостях, а на ощущении, что здесь есть жизнь, польза и реальный контакт между людьми.»</p>
+            <strong>Локальный медиа‑формат</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="content">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Что публикуем</div>
+            <h2>Три понятных направления контента.</h2>
+          </div>
+          <p>Человеку проще остаться в проекте, когда он сразу понимает, что здесь есть: куда сходить, что купить и где найти нужную услугу. Поэтому структура контента должна быть ясной с первого взгляда.</p>
+        </div>
+        <div class="grid-3">
+          <article class="feature-card reveal">
+            <div class="card-num">01</div>
+            <h3>События и активность</h3>
+            <p>Анонсы концертов, выступлений, встреч, праздников, открытий и городских событий, которые делают ленту живой и полезной для подписчиков.</p>
+            <div class="hover-line"></div>
+          </article>
+          <article class="feature-card reveal">
+            <div class="card-num">02</div>
+            <h3>Объявления и польза</h3>
+            <p>Продажа, покупка, услуги, предложения, поиск нужного и быстрый контакт между людьми без лишнего шума и сложной подачи.</p>
+            <div class="hover-line"></div>
+          </article>
+          <article class="feature-card reveal">
+            <div class="card-num">03</div>
+            <h3>Реклама для бизнеса</h3>
+            <p>Локальному бизнесу важно попадать в свою аудиторию. Здесь реклама смотрится уместно, потому что связана с реальной жизнью города.</p>
+            <div class="hover-line"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="services">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Чем занимаемся</div>
+            <h2>Не только публикуем, но и помогаем бизнесу расти.</h2>
+          </div>
+          <p>Sharan Life можно показать не только как площадку для города, но и как точку, где можно заказать рекламу, сайт или Telegram-бота под задачу. Для бизнеса это выглядит сильнее, чем просто обычная страница с описанием.</p>
+        </div>
+        <div class="services-bento">
+          <article class="service-main reveal">
+            <div>
+              <div class="service-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8"/><path d="M12 18v2"/></svg></div>
+              <div class="service-kicker">Главное направление</div>
+              <h3>Разработка сайтов под бизнес, проект и продвижение.</h3>
+              <p>Лендинги, визитки, промо-страницы, аккуратные сайты под рекламу, презентацию услуги или быстрый запуск. Смысл в том, чтобы сайт выглядел дороже, чем стоит, и сразу вызывал желание написать.</p>
+              <div class="service-tags">
+                <span>лендинг</span>
+                <span>визитка</span>
+                <span>promo</span>
+                <span>Cloudflare Pages</span>
+              </div>
+            </div>
+            <div class="service-list">
+              <div>Современный дизайн, адаптация под телефон и понятные кнопки связи.</div>
+              <div>Можно сделать проект под городскую площадку, услугу, рекламу или продажу.</div>
+              <div>Подходит для быстрого запуска и красивой презентации бизнеса.</div>
+            </div>
+            <div class="service-actions">
+              <a class="btn btn-primary ripple-btn magnetic" href="https://t.me/nizamievv" target="_blank" rel="noopener noreferrer">Заказать сайт</a>
+              <a class="btn btn-secondary ripple-btn" href="#contact">Узнать подробнее</a>
+            </div>
+          </article>
+          <div class="bento-stack">
+            <article class="service-mini reveal">
+              <div class="service-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 14.5 6a2 2 0 0 1 2.85 1.8v8.4a2 2 0 0 1-2.85 1.8L3 12.5v-1Z"/><path d="M7 13v4a2 2 0 0 0 2 2h1"/></svg></div>
+              <div class="service-kicker">01 / Реклама</div>
+              <h3>Продажа рекламы и размещение.</h3>
+              <p>Посты, анонсы, закрепы, локальная подача, афиши и публикации, которые должны попасть в свою аудиторию и выглядеть уместно.</p>
+              <div class="service-tags">
+                <span>пост</span>
+                <span>закреп</span>
+                <span>афиша</span>
+              </div>
+              <div class="service-actions">
+                <a class="btn btn-primary ripple-btn magnetic" href="https://t.me/nizamievv" target="_blank" rel="noopener noreferrer">Обсудить рекламу</a>
+              </div>
+            </article>
+            <article class="service-mini reveal">
+              <div class="service-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg></div>
+              <div class="service-kicker">02 / Telegram</div>
+              <h3>Создание Telegram-ботов.</h3>
+              <p>Боты для заявок, меню, автоответов, каталогов, уведомлений и простой автоматизации. Это хорошо сочетается с рекламой, сайтом и локальным проектом.</p>
+              <div class="service-tags">
+                <span>автоответ</span>
+                <span>заявки</span>
+                <span>боты</span>
+              </div>
+              <div class="service-actions">
+                <a class="btn btn-secondary ripple-btn" href="https://t.me/nizamievv" target="_blank" rel="noopener noreferrer">Заказать бота</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ads">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Размещение</div>
+            <h2>Форматы под разную задачу.</h2>
+          </div>
+          <p>Можно разместить рекламу, объявление, пост, закреп или отдельный формат под конкретный инфоповод. Если нужна нестандартная подача, это тоже обсуждается отдельно.</p>
+        </div>
+        <div class="grid-3">
+          <article class="ad-card reveal">
+            <div class="card-num">A</div>
+            <h3>Обычный пост</h3>
+            <p>Под бизнес, услугу, акцию, мероприятие или новость, которую нужно быстро показать людям в понятной и аккуратной форме.</p>
+            <div class="hover-line"></div>
+          </article>
+          <article class="ad-card reveal">
+            <div class="card-num">B</div>
+            <h3>Закреп</h3>
+            <p>Формат для тех, кому важно дольше оставаться на виду и не теряться в потоке другой информации.</p>
+            <div class="hover-line"></div>
+          </article>
+          <article class="ad-card reveal">
+            <div class="card-num">C</div>
+            <h3>Индивидуально</h3>
+            <p>Если нужен нестандартный формат, отдельная договоренность или связка с другой подачей, это можно обсудить напрямую.</p>
+            <div class="hover-line"></div>
+          </article>
+        </div>
+        <div class="cta-band reveal">
+          <div>
+            <h3>Хочешь разместить рекламу или объявление?</h3>
+            <p style="margin:0; color:var(--muted); max-width:62ch;">Напиши напрямую — быстро обсудим формат, задачу и как лучше подать информацию, чтобы она выглядела заметно и уместно.</p>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary magnetic ripple-btn" href="https://t.me/nizamievv" target="_blank" rel="noopener noreferrer">Telegram</a>
+            <a class="btn btn-secondary ripple-btn" href="https://vk.com/sharan_live" target="_blank" rel="noopener noreferrer">VK</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">FAQ</div>
+            <h2>Частые вопросы по услугам.</h2>
+          </div>
+          <p>Такой блок полезен не только для удобства, но и для доверия: человек быстрее понимает условия, меньше сомневается и проще решается написать. FAQ помогает снизить лишние вопросы перед заявкой и делает лендинг понятнее.</p>
+        </div>
+        <div class="faq-grid">
+          <details class="faq-item reveal">
+            <summary>Что можно заказать у вас кроме рекламы?</summary>
+            <p>Кроме размещения рекламы можно заказать сайт, промо-страницу, проект-визитку, Telegram-бота для заявок, меню, автоматизации или простого общения с клиентами.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary>Как проходит работа?</summary>
+            <p>Обычно всё просто: ты пишешь задачу в Telegram, мы обсуждаем формат, сроки и подачу, после этого согласовываем вариант и запускаем работу или размещение.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary>Можно ли сделать нестандартный формат?</summary>
+            <p>Да. Если нужен нестандартный пост, связка сайт + бот, отдельный лендинг под рекламу или другой цифровой формат, это можно обсудить отдельно под конкретную задачу.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary>Где быстрее всего связаться?</summary>
+            <p>Самый быстрый способ связи — Telegram. Через него удобно обсудить рекламу, сайт, бота или просто задать вопрос по проекту.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Контакты</div>
+            <h2>Написать можно сразу.</h2>
+          </div>
+          <p>Если хочешь обсудить размещение, сотрудничество или просто уточнить формат, пиши в удобный канал. Самый быстрый контакт — через Telegram.</p>
+        </div>
+        <div class="contact-grid">
+          <article class="contact-card reveal">
+            <div class="card-num">TG</div>
+            <h3>Telegram</h3>
+            <p>@nizamievv — основной и самый быстрый способ связи по проекту, размещению и договоренностям.</p>
+            <div class="hover-line"></div>
+            <div style="margin-top:20px;"><a class="btn btn-primary ripple-btn magnetic" href="https://t.me/nizamievv" target="_blank" rel="noopener noreferrer">Открыть Telegram</a></div>
+          </article>
+          <article class="contact-card reveal">
+            <div class="card-num">VK</div>
+            <h3>VK проекта</h3>
+            <p>vk.com/sharan_live — страница проекта, где можно показать аудиторию, стиль публикаций и общую подачу.</p>
+            <div class="hover-line"></div>
+            <div style="margin-top:20px;"><a class="btn btn-secondary ripple-btn" href="https://vk.com/sharan_live" target="_blank" rel="noopener noreferrer">Открыть VK</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-box">
+      <div>Sharan Life — локальная афиша, объявления и реклама.</div>
+      <div>Telegram: @nizamievv • VK: sharan_live</div>
+    </div>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    document.querySelectorAll('.ripple-btn').forEach(button => {
+      button.addEventListener('click', function(e) {
+        const circle = document.createElement('span');
+        const diameter = Math.max(this.clientWidth, this.clientHeight);
+        const radius = diameter / 2;
+        circle.style.width = circle.style.height = `${diameter}px`;
+        circle.style.left = `${e.clientX - this.getBoundingClientRect().left - radius}px`;
+        circle.style.top = `${e.clientY - this.getBoundingClientRect().top - radius}px`;
+        circle.classList.add('ripple');
+        const existing = this.querySelector('.ripple');
+        if (existing) existing.remove();
+        this.appendChild(circle);
+      });
+    });
+
+    document.querySelectorAll('[data-count]').forEach(counter => {
+      let started = false;
+      const target = +counter.dataset.count;
+      const run = () => {
+        if (started) return;
+        started = true;
+        let current = 0;
+        const step = Math.max(1, Math.ceil(target / 40));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            counter.textContent = target;
+            clearInterval(timer);
+          } else {
+            counter.textContent = current;
+          }
+        }, 32);
+      };
+      const countObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) run();
+        });
+      }, { threshold: 0.4 });
+      countObserver.observe(counter);
+    });
+
+    document.querySelectorAll('.magnetic').forEach(item => {
+      item.addEventListener('mousemove', (e) => {
+        const rect = item.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        item.style.transform = `translate(${x * 0.08}px, ${y * 0.08}px)`;
+      });
+      item.addEventListener('mouseleave', () => {
+        item.style.transform = 'translate(0,0)';
+      });
+    });
+  </script>
+</body>
+</html>
